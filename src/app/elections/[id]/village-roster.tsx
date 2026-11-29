@@ -17,9 +17,16 @@ const KEYS = ["county", "town"] as const;
 export function VillageRoster({
   electionId,
   counts,
+  done = false,
+  sourceUrl,
+  dataTime,
 }: {
   electionId: number;
   counts: { county: string; n: number }[];
+  /** 已匯入開票結果：各村里依得票排序、標當選 */
+  done?: boolean;
+  sourceUrl?: string | null;
+  dataTime?: string | null;
 }) {
   const [{ county, town }, go] = useQueryParams(KEYS);
   // 1.4 萬人全塞進頁面太重：選了縣市才在瀏覽器向 API 要該縣市名單，同縣市只抓一次
@@ -55,6 +62,10 @@ export function VillageRoster({
     if (!v.has(village)) v.set(village, []);
     v.get(village)!.push(c);
   }
+  // 開票後：同村里依得票排序；名冊上有、選票上沒有（退選／未審定）的排最後
+  if (done)
+    for (const v of byTown.values())
+      for (const list of v.values()) list.sort((a, b) => (b.votes ?? -1) - (a.votes ?? -1));
   const townN = (t: string) => Array.from(byTown.get(t)!.values()).reduce((s, l) => s + l.length, 0);
   const qs = (c?: string, t?: string) => queryString({ county: c, town: c ? t : undefined });
   const pick = (c?: string, t?: string) => () => go({ county: c, town: c ? t : undefined });
@@ -63,6 +74,17 @@ export function VillageRoster({
 
   return (
     <section className="space-y-6">
+      {done && (
+        <p className="text-sm border-l-2 border-accent-red pl-3 text-ink-soft leading-relaxed">
+          開票結果取自
+          <a href={sourceUrl || "https://vote.cec.gov.tw/2026-local/"} target="_blank" rel="noreferrer" className="underline underline-offset-2 mx-1 hover:text-ink">
+            中選會計票資訊網
+          </a>
+          （資料時間 {dataTime}）。這是開票當晚的計票數，不是選委會審定公告。
+          同票待抽籤的村里暫不標當選；少數村里計票網尚無正式資料，暫缺得票。
+          名冊上有、選票上沒有的人（登記後退選或未審定通過）以灰字列在最後。
+        </p>
+      )}
       <p className="text-sm text-ink-soft leading-relaxed">
         共 {total.toLocaleString()} 位登記參選人，名單取自
         <a
@@ -100,7 +122,7 @@ export function VillageRoster({
       </PickerBox>
 
       {!county ? (
-        <PickerHint>請先在上方選縣市，再選鄉鎮市區，就會列出各村里的登記參選人。</PickerHint>
+        <PickerHint>請先在上方選縣市，再選鄉鎮市區，就會列出各村里的{done ? "開票結果" : "登記參選人"}。</PickerHint>
       ) : loaded === undefined ? (
         <PickerHint>載入{county}名單中…（資料庫休眠時第一次約需半分鐘）</PickerHint>
       ) : loaded === "error" ? (
@@ -126,13 +148,20 @@ export function VillageRoster({
                   <td className="py-1.5">
                     <ul className="flex flex-wrap gap-x-4 gap-y-1">
                       {list.map((c) => (
-                        <li key={c.candidate_id} className="flex items-center gap-1.5">
+                        <li
+                          key={c.candidate_id}
+                          className={"flex items-center gap-1.5" + (done && c.votes == null ? " opacity-50" : "")}
+                        >
+                          {done && c.elected === 1 && <span className="text-accent-red font-bold" title="當選">◎</span>}
                           <span
                             className="inline-block w-2 h-2 rounded-full"
                             style={{ backgroundColor: partyColor(c.party_name || "無黨籍", c.color_hex) }}
                           />
                           <span className="font-medium">{c.name}</span>
                           {c.party_name && <span className="text-xs text-ink-soft">{c.party_name}</span>}
+                          {done && c.votes != null && (
+                            <span className="text-xs tabular-nums text-ink-soft">{c.votes.toLocaleString()} 票</span>
+                          )}
                         </li>
                       ))}
                     </ul>

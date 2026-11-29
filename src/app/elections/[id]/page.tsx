@@ -147,7 +147,9 @@ export default async function ElectionDetailPage({
   // 尚未投票的選舉沒有得票資料；村里長 1.4 萬人時這幾支 API 會拖垮免費主機，直接跳過
   // 以 DB 狀態為準：投完票但得票尚未匯入時（status 仍是 upcoming）照樣顯示候選人名單
   const upcoming = election.status === "upcoming";
-  const [results, candidatesStatus, districts, recalls] = upcoming
+  // 村里長開票後也不在伺服器端撈全部得票（1.4 萬筆、7,781 村里），由 VillageRoster 按縣市向 API 要
+  const isVillage = election.type === "village_chief";
+  const [results, candidatesStatus, districts, recalls] = upcoming || isVillage
     ? [[], [], [], [] as RecallResult[]]
     : await Promise.all([
         getElectionResults(electionId).catch(() => []),
@@ -216,7 +218,6 @@ export default async function ElectionDetailPage({
 
   const isFuture = upcoming;
   const voted = new Date(election.date) <= new Date();
-  const isVillage = election.type === "village_chief";
   // 村里長 1.4 萬人：頁面只帶各縣市人數，名單選了縣市才由瀏覽器向 API 要
   const roster = isFuture && !isVillage
     ? await getCandidates(electionId).catch(() => [])
@@ -268,8 +269,14 @@ export default async function ElectionDetailPage({
         )}
       </header>
 
-      {isFuture && isVillage ? (
-        <VillageRoster electionId={electionId} counts={countyCounts} />
+      {isVillage ? (
+        <VillageRoster
+          electionId={electionId}
+          counts={countyCounts}
+          done={!upcoming}
+          sourceUrl={election.results_source_url}
+          dataTime={election.results_data_time}
+        />
       ) : isFuture ? (
         <UpcomingRoster candidates={roster} districtInfo={districtInfo} />
       ) : recalls.length > 0 ? (
