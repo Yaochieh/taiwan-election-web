@@ -186,7 +186,7 @@ export default async function ElectionDetailPage({
 
   // 把 districts 按縣市分組 (例：'臺北市第07選區' → 臺北市)
   const districtToCounty = (d: string): string => {
-    const m = d.match(/^(.+?[市縣])第\d+選區$/);
+    const m = d.match(/^(.+?[市縣])第\d+選(?:舉)?區$/);
     return m ? m[1] : d;
   };
   const countyToDistricts = new Map<string, string[]>();
@@ -204,7 +204,8 @@ export default async function ElectionDetailPage({
     return ia - ib;
   });
   const useCountyFilter =
-    election.type === "legislative" && countyList.length > 6;
+    (election.type === "legislative" || election.type === "council") &&
+    countyList.length > 1 && districtList.length > 20;
 
   // 找有政見資料的候選人 ID 集合（用來顯示連結）
   const hasPlatform = new Set(
@@ -280,6 +281,16 @@ export default async function ElectionDetailPage({
         </section>
       ) : (
         <section className="space-y-12">
+          {election.results_source_url && (
+            <p className="text-sm border-l-2 border-accent-red pl-3 text-ink-soft leading-relaxed">
+              開票結果取自
+              <a href={election.results_source_url} target="_blank" rel="noreferrer" className="underline underline-offset-2 mx-1 hover:text-ink">
+                中選會計票資訊網
+              </a>
+              （資料時間 {election.results_data_time}，全部投票所回報完畢）。這是開票當晚的計票數，
+              不是選委會審定公告；審定結果上架中選會選舉資料庫後會更新。
+            </p>
+          )}
           <p className="text-sm text-ink-soft">
             共 {districtList.length} 個選區、
             {election.type === "presidential"

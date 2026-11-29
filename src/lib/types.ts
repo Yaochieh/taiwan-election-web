@@ -8,6 +8,10 @@ export interface Election {
   status: string;
   description: string | null;
   theme_id: string | null;
+  // 開票結果非審定版時的來源（例：2026 開票當晚中選會計票資訊）
+  results_source_url?: string | null;
+  results_data_time?: string | null;
+  results_note?: string | null;
 }
 
 // 罷免投票結果

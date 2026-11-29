@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { COUNTY_TO_GROUP } from "@/lib/format";
 import { PickerBox, PickerRow, PickerChip, PickerHint, queryString, useQueryParams } from "./picker";
 
-/** 歷屆立委結果：73 個選區直接列太長，先選縣市再顯示該縣市各選區。
+/** 立委、議員結果：選區數十個直接列太長，先選縣市再顯示該縣市各選區。
  *  各選區區塊在伺服器算好一次（ISR），這裡只在瀏覽器端決定顯示哪些。 */
 
 const KEYS = ["county"] as const;
