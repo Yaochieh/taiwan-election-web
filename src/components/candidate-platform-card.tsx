@@ -154,7 +154,8 @@ export async function CandidatePlatformCard({
                 className="w-full h-auto p-2"
                 loading="lazy"
               />
-              {img.ocr_text && (
+              {/* 已有經雙通道驗證的文字政見時，不再附較粗糙的 OCR 文字 */}
+              {img.ocr_text && !hasText && (
                 <details className="border-t border-rule p-3 text-sm group">
                   <summary className="cursor-pointer hover:text-accent-red list-none flex items-baseline gap-2 text-ink-soft">
                     <span className="transition-transform group-open:rotate-90">›</span>
