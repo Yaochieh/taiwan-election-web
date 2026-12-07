@@ -91,7 +91,7 @@ export default function AboutPage() {
             <FeatureRow
               stage="stable"
               name="歷屆選舉結果"
-              note="1994 年起 80 場已舉行選舉，總統／立委／縣市長／議員的候選人與得票"
+              note="1994 年起 93 場已舉行選舉，總統／立委／縣市長／議員／村里長的候選人與得票"
             />
             <FeatureRow
               stage="stable"
@@ -108,6 +108,11 @@ export default function AboutPage() {
               name="2025 大罷免"
               note="33 案審定結果，含同意票門檻與中選會來源"
             />
+            <FeatureRow
+              stage="preview"
+              name="2026 九合一選舉"
+              note="縣市長 81 人、議員 1,493 人、村里長 14,154 人的名冊、公報照片與開票結果。票數取自中選會計票網，尚未換成審定公告；9 里待抽籤、5 里待選委會公告"
+            />
           </ul>
 
           <h3 className="text-xs tracking-widest uppercase text-ink-soft mt-6 mb-1">
@@ -117,7 +122,7 @@ export default function AboutPage() {
             <FeatureRow
               stage="preview"
               name="政見全文"
-              note="883 條，全部來自選舉公報原檔。但覆蓋率還低（見下方表格），尤其議員完全沒有"
+              note="1,793 條，全部來自選舉公報原檔。覆蓋率仍低（見下方表格），議員只有 2026 年這一屆"
             />
             <FeatureRow
               stage="preview"
@@ -127,7 +132,7 @@ export default function AboutPage() {
             <FeatureRow
               stage="preview"
               name="量化承諾抽取"
-              note="1,579 筆，由 AI 從政見全文抽出數字目標，可能漏抽或誤判"
+              note="2,153 筆，由 AI 從政見全文抽出數字目標，可能漏抽或誤判"
             />
             <FeatureRow
               stage="preview"
@@ -143,12 +148,12 @@ export default function AboutPage() {
             <FeatureRow
               stage="preview"
               name="旗艦承諾追蹤"
-              note="18 條人工查證、附官方統計來源的承諾。這是精選示範，不是全面追蹤"
+              note="24 條人工查證、附官方統計來源的承諾，含 2026 當選縣市長 6 條。這是精選示範，不是全面追蹤"
             />
             <FeatureRow
               stage="preview"
               name="政見 × 立院提案對照"
-              note="65 位立委、1,317 筆關鍵詞比對。相關提案不等於已兌現"
+              note="68 位立委、1,317 筆關鍵詞比對。相關提案不等於已兌現"
             />
             <FeatureRow
               stage="preview"
@@ -163,13 +168,18 @@ export default function AboutPage() {
           <ul className="text-sm">
             <FeatureRow
               stage="planned"
-              name="議員政見"
-              note="4,924 位議員候選人，公報多為影像版，需大量 OCR"
+              name="2022 年以前的議員政見"
+              note="6,600 多位議員候選人，公報多為影像版，需大量 OCR"
             />
             <FeatureRow
               stage="planned"
-              name="2026 縣市長選舉"
-              note="11/28 投票。登記已截止，全國 19,695 人角逐 11,051 席（直轄市長 23 人、縣市長 58 人）；正式名單 11/12 與 11/17 公告，屆時第一時間收錄"
+              name="鄉鎮市長、代表"
+              note="公報分散在各縣市選委會網站"
+            />
+            <FeatureRow
+              stage="planned"
+              name="公投"
+              note="歷次全國性公投結果（含 2026 第 22 案）尚未收錄"
             />
             <FeatureRow
               stage="planned"
@@ -198,9 +208,9 @@ export default function AboutPage() {
               <tbody className="tabular-nums">
                 <tr className="border-b border-rule">
                   <td className="p-2.5">縣市長</td>
-                  <td className="text-right p-2.5">620</td>
-                  <td className="text-right p-2.5">240</td>
-                  <td className="text-right p-2.5">38.7%</td>
+                  <td className="text-right p-2.5">701</td>
+                  <td className="text-right p-2.5">286</td>
+                  <td className="text-right p-2.5">40.8%</td>
                 </tr>
                 <tr className="border-b border-rule">
                   <td className="p-2.5">立法委員</td>
@@ -216,15 +226,15 @@ export default function AboutPage() {
                 </tr>
                 <tr>
                   <td className="p-2.5">縣市議員</td>
-                  <td className="text-right p-2.5">4,924</td>
-                  <td className="text-right p-2.5">0</td>
-                  <td className="text-right p-2.5">0%</td>
+                  <td className="text-right p-2.5">8,100</td>
+                  <td className="text-right p-2.5">864</td>
+                  <td className="text-right p-2.5">10.7%</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p className="text-xs text-ink-soft mt-3 leading-relaxed">
-            總統政見偏低是法規造成的：2024 年以前的總統副總統選舉公報，
+            議員政見目前只有 2026 年（1,493 人中 864 人）。總統政見偏低是法規造成的：2024 年以前的總統副總統選舉公報，
             依選罷法第 44 條僅刊登個人資料、不含政見，2023 年修法後 2024 年才首度刊登。
           </p>
         </section>
@@ -241,7 +251,7 @@ export default function AboutPage() {
               分類只要政見出現關鍵字就會被歸類，不代表候選人真的著墨該議題。
             </li>
             <li>
-              · <strong>兌現追蹤只有 18 條</strong>，是逐條人工查證的示範，不是全面盤點。
+              · <strong>兌現追蹤只有 24 條</strong>，是逐條人工查證的示範，不是全面盤點。
               沒被追蹤的承諾不代表沒兌現，只代表還沒做到那條。
             </li>
             <li>
@@ -257,14 +267,14 @@ export default function AboutPage() {
         <section>
           <h2 className="font-serif text-2xl font-bold mb-3">目前資料覆蓋</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
-            <Stat label="收錄選舉" value="91 場" desc="1994 年起，含 2026 待辦" />
-            <Stat label="候選人" value="9,045 位" desc="跨選舉聚合" />
-            <Stat label="得票紀錄" value="9,077 筆" desc="含縣市/選區層級" />
+            <Stat label="收錄選舉" value="98 場" desc="1994 年起，含 2028 待辦" />
+            <Stat label="候選人" value="26,456 位" desc="含 2026 村里長 14,154 位" />
+            <Stat label="得票紀錄" value="26,303 筆" desc="含縣市/選區層級" />
             <Stat label="鄉鎮級得票" value="18,418 筆" desc="總統 1996–2024" />
-            <Stat label="政見全文" value="883 條" desc="OCR + PDF 解析" />
-            <Stat label="量化承諾" value="1,579 筆" desc="AI 自動抽取" />
+            <Stat label="政見全文" value="1,793 條" desc="OCR + PDF 解析" />
+            <Stat label="量化承諾" value="2,153 筆" desc="AI 自動抽取" />
             <Stat label="罷免案" value="33 案" desc="2025 大罷免" />
-            <Stat label="政黨" value="410 個" desc="含歷史小黨" />
+            <Stat label="政黨" value="419 個" desc="含歷史小黨" />
           </div>
           <p className="text-xs text-ink-soft mt-3">
             數字隨資料補入會持續成長；最新狀態以 GitHub commit 紀錄為準。
@@ -327,7 +337,7 @@ export default function AboutPage() {
             <li>· 政見一律從公報原檔抽取，保留原始 OCR 文字供對照，寧可留白也不補寫</li>
             <li>· AI 整理過的內容要與原文比對達八成重疊才採用，未達標就刪除</li>
             <li>· 每筆資料都記錄來源（公報檔名、官方網址、擷取日期）</li>
-            <li>· 資料庫更新前必須通過真實性稽核腳本與 42 項自動測試，CI 會擋</li>
+            <li>· 資料庫更新前必須通過真實性稽核腳本與 56 項自動測試，CI 會擋</li>
           </ul>
           <p className="leading-[1.85] mt-4 text-ink-soft">
             即便如此仍難免有錯。看到任何可疑的數字或內容，請直接開 issue 或送 PR —
