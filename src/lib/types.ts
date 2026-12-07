@@ -36,6 +36,42 @@ export interface RecallResult {
   source_url: string;
 }
 
+// 全國性公投結果
+export interface ReferendumArea {
+  area_name: string;
+  votable_population: number | null;
+  vote_ticket: number | null;
+  valid_ticket: number | null;
+  invalid_ticket: number | null;
+  agree_ticket: number | null;
+  disagree_ticket: number | null;
+  turnout_pct: number | null;
+  agree_pct: number | null;
+  agree_to_votable_pct: number | null;
+  area_result: string | null;
+}
+
+export interface ReferendumResult {
+  ref_id: number;
+  case_type: string;
+  case_no: number;
+  topic: string;
+  vote_date: string;
+  passed: number;
+  votable_population: number | null;
+  vote_ticket: number | null;
+  valid_ticket: number | null;
+  invalid_ticket: number | null;
+  agree_ticket: number | null;
+  disagree_ticket: number | null;
+  turnout_pct: number | null;
+  agree_to_votable_pct: number | null;
+  national_derived: number;
+  source_url: string;
+  fetched_at: string;
+  areas: ReferendumArea[];
+}
+
 // 選舉時程里程碑（中選會工作進行程序表）
 export interface ElectionMilestone {
   vote_date: string;

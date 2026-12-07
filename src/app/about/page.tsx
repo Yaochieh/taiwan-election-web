@@ -109,6 +109,11 @@ export default function AboutPage() {
               note="33 案審定結果，含同意票門檻與中選會來源"
             />
             <FeatureRow
+              stage="stable"
+              name="全國性公投"
+              note="2004 年起第 1–22 案與 2022 修憲複決，共 23 案，含各縣市結果"
+            />
+            <FeatureRow
               stage="preview"
               name="2026 九合一選舉"
               note="縣市長 81 人、議員 1,493 人、村里長 14,154 人的名冊、公報照片與開票結果。票數取自中選會計票網，尚未換成審定公告；9 里待抽籤、5 里待選委會公告"
@@ -178,8 +183,8 @@ export default function AboutPage() {
             />
             <FeatureRow
               stage="planned"
-              name="公投"
-              note="歷次全國性公投結果（含 2026 第 22 案）尚未收錄"
+              name="地方性公投"
+              note="目前只有 2021 年新竹市 1 案"
             />
             <FeatureRow
               stage="planned"
@@ -274,6 +279,7 @@ export default function AboutPage() {
             <Stat label="政見全文" value="1,793 條" desc="OCR + PDF 解析" />
             <Stat label="量化承諾" value="2,153 筆" desc="AI 自動抽取" />
             <Stat label="罷免案" value="33 案" desc="2025 大罷免" />
+            <Stat label="公投" value="23 案" desc="全國性，2004 年起" />
             <Stat label="政黨" value="419 個" desc="含歷史小黨" />
           </div>
           <p className="text-xs text-ink-soft mt-3">

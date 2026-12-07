@@ -2,6 +2,7 @@ import type {
   Election,
   ElectionMilestone,
   RecallResult,
+  ReferendumResult,
   PlatformComparison,
   Candidate,
   CandidateDetail,
@@ -59,6 +60,8 @@ export const getRecallResults = (electionId?: number) =>
   fetcher<RecallResult[]>(
     `/elections/recalls${electionId ? `?election_id=${electionId}` : ""}`,
   );
+export const getReferendums = () =>
+  fetcher<ReferendumResult[]>("/elections/referendums");
 export const getElectionDistricts = (id: number) =>
   fetcher<District[]>(`/elections/${id}/districts`);
 export const getElectionResults = (id: number, district?: string) => {
