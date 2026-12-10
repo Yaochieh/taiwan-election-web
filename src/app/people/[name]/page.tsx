@@ -805,7 +805,12 @@ export default async function PersonPage({
                   </a>
                 </div>
                 {ad.totals ? (
-                  <AssetTotals totals={ad.totals} pages={ad.totals_pages ?? {}} pdf={ad.pdf_url} />
+                  <>
+                    <AssetTotals totals={ad.totals} pages={ad.totals_pages ?? {}} pdf={ad.pdf_url} />
+                    {ad.totals_note && (
+                      <p className="mt-2 text-xs text-ink-soft">未列的欄位：{ad.totals_note}</p>
+                    )}
+                  </>
                 ) : (
                   <p className="mt-1 text-xs text-ink-soft">金額整理中，請先看原件 PDF。</p>
                 )}

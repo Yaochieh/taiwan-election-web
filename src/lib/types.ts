@@ -331,6 +331,7 @@ export interface PersonAssetDeclaration {
   announced_at: string;
   totals?: Record<string, number> | null;
   totals_pages?: Record<string, number> | null;
+  totals_note?: string | null;
 }
 
 // 跨屆政見對照
