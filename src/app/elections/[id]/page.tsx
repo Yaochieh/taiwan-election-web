@@ -292,10 +292,11 @@ export default async function ElectionDetailPage({
             <p className="text-sm border-l-2 border-accent-red pl-3 text-ink-soft leading-relaxed">
               開票結果取自
               <a href={election.results_source_url} target="_blank" rel="noreferrer" className="underline underline-offset-2 mx-1 hover:text-ink">
-                中選會計票資訊網
+                {election.results_data_time === "審定" ? "中選會選舉資料庫" : "中選會計票資訊網"}
               </a>
-              （資料時間 {election.results_data_time}，全部投票所回報完畢）。這是開票當晚的計票數，
-              不是選委會審定公告；審定結果上架中選會選舉資料庫後會更新。
+              {election.results_data_time === "審定"
+                ? "的審定資料。「婦女優先當選」也標為當選。"
+                : `（資料時間 ${election.results_data_time}，全部投票所回報完畢）。這是開票當晚的計票數，不是選委會審定公告；審定結果上架中選會選舉資料庫後會更新。`}
             </p>
           )}
           <p className="text-sm text-ink-soft">

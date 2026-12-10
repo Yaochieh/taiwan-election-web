@@ -78,10 +78,12 @@ export function VillageRoster({
         <p className="text-sm border-l-2 border-accent-red pl-3 text-ink-soft leading-relaxed">
           開票結果取自
           <a href={sourceUrl || "https://vote.cec.gov.tw/2026-local/"} target="_blank" rel="noreferrer" className="underline underline-offset-2 mx-1 hover:text-ink">
-            中選會計票資訊網
+            {dataTime === "審定" ? "中選會選舉資料庫" : "中選會計票資訊網"}
           </a>
-          （資料時間 {dataTime}）。這是開票當晚的計票數，不是選委會審定公告。
-          同票待抽籤的村里暫不標當選；少數村里計票網尚無正式資料，暫缺得票。
+          {dataTime === "審定"
+            ? "的審定資料。"
+            : `（資料時間 ${dataTime}）。這是開票當晚的計票數，不是選委會審定公告。`}
+          同票待抽籤的村里暫不標當選；少數村里沒有得票資料，暫缺。
           名冊上有、選票上沒有的人（登記後退選或未審定通過）以灰字列在最後。
         </p>
       )}
