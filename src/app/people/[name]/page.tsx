@@ -808,7 +808,7 @@ export default async function PersonPage({
                   <>
                     <AssetTotals totals={ad.totals} pages={ad.totals_pages ?? {}} pdf={ad.pdf_url} />
                     {ad.totals_note && (
-                      <p className="mt-2 text-xs text-ink-soft">未列的欄位：{ad.totals_note}</p>
+                      <p className="mt-2 text-xs text-ink-soft">說明：{ad.totals_note}</p>
                     )}
                   </>
                 ) : (
@@ -1032,25 +1032,48 @@ export async function generateMetadata({
   return { title: `${name} · 正至` };
 }
 
-const ASSET_ROWS: { key: string; label: string; count?: boolean }[] = [
-  { key: "land_count", label: "土地", count: true },
-  { key: "building_count", label: "建物", count: true },
-  { key: "car_count", label: "汽車", count: true },
-  { key: "ship_count", label: "船舶", count: true },
-  { key: "aircraft_count", label: "航空器", count: true },
-  { key: "cash", label: "現金" },
-  { key: "deposits", label: "存款" },
-  { key: "stocks", label: "股票（面額）" },
-  { key: "bonds", label: "債券（面額）" },
-  { key: "funds", label: "基金受益憑證" },
-  { key: "other_securities", label: "其他有價證券" },
-  { key: "valuables", label: "珠寶、古董、字畫及其他具相當價值之財產" },
-  { key: "insurance_count", label: "保險", count: true },
-  { key: "virtual_assets", label: "虛擬資產" },
-  { key: "claims", label: "債權" },
-  { key: "business_investment", label: "事業投資" },
-  { key: "debts", label: "債務" },
+const ASSET_GROUPS: { title: string; rows: { key: string; label: string; count?: boolean; sub?: boolean }[] }[] = [
+  {
+    title: "不動產與動產（筆數）",
+    rows: [
+      { key: "land_count", label: "土地", count: true },
+      { key: "building_count", label: "建物", count: true },
+      { key: "car_count", label: "汽車", count: true },
+      { key: "ship_count", label: "船舶", count: true },
+      { key: "aircraft_count", label: "航空器", count: true },
+    ],
+  },
+  {
+    title: "現金與存款",
+    rows: [
+      { key: "cash", label: "現金（手邊現鈔、旅行支票）" },
+      { key: "deposits", label: "存款（銀行帳戶）" },
+    ],
+  },
+  {
+    title: "有價證券",
+    rows: [
+      { key: "securities_total", label: "有價證券合計" },
+      { key: "stocks", label: "股票（面額）", sub: true },
+      { key: "bonds", label: "債券（面額）", sub: true },
+      { key: "funds", label: "基金受益憑證", sub: true },
+      { key: "other_securities", label: "其他有價證券", sub: true },
+    ],
+  },
+  {
+    title: "其他財產與債務",
+    rows: [
+      { key: "valuables", label: "珠寶、古董、字畫等" },
+      { key: "insurance_count", label: "保險", count: true },
+      { key: "virtual_assets", label: "虛擬資產" },
+      { key: "claims", label: "債權" },
+      { key: "business_investment", label: "事業投資" },
+      { key: "debts", label: "債務" },
+    ],
+  },
 ];
+
+const fmtYuan = (v: number) => `${Math.round(v).toLocaleString("zh-TW")} 元`;
 
 function AssetTotals({
   totals,
@@ -1061,30 +1084,79 @@ function AssetTotals({
   pages: Record<string, number>;
   pdf: string;
 }) {
+  const head: [string, string][] = [
+    ["存款", "deposits"],
+    ["有價證券", "securities_total"],
+    ["債務", "debts"],
+  ];
   return (
-    <table className="mt-3 w-full text-sm tabular-nums">
-      <tbody>
-        {ASSET_ROWS.filter((r) => totals[r.key] != null).map((r) => (
-          <tr key={r.key} className="border-b border-rule/60">
-            <td className="py-1 pr-2 text-ink-soft">{r.label}</td>
-            <td className={"py-1 px-2 text-right " + (r.key === "debts" && totals[r.key] > 0 ? "text-accent-red" : "")}>
-              {r.count
-                ? `${totals[r.key]} 筆`
-                : `${Math.round(totals[r.key]).toLocaleString("zh-TW")} 元`}
-            </td>
-            <td className="py-1 pl-2 text-right text-[11px]">
-              <a
-                href={`${pdf}#page=${pages[r.key]}`}
-                target="_blank"
-                rel="noreferrer"
-                className="text-ink-soft underline underline-offset-2 hover:text-accent-red"
-              >
-                p.{pages[r.key]}
-              </a>
-            </td>
-          </tr>
+    <div className="mt-3">
+      <dl className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2 tabular-nums">
+        {head.map(([label, key]) => (
+          <div key={key}>
+            <dt className="text-[11px] text-ink-soft">{label}</dt>
+            <dd className={"font-medium " + (key === "debts" && totals[key] > 0 ? "text-accent-red" : "")}>
+              {totals[key] != null ? fmtYuan(totals[key]) : <span className="text-ink-soft text-xs">未填，見下方說明</span>}
+            </dd>
+          </div>
         ))}
-      </tbody>
-    </table>
+        <div>
+          <dt className="text-[11px] text-ink-soft">土地／建物</dt>
+          <dd className="font-medium">
+            {totals.land_count ?? "—"} 筆／{totals.building_count ?? "—"} 筆
+          </dd>
+        </div>
+      </dl>
+      <details className="mt-2 group">
+        <summary className="cursor-pointer text-xs text-ink-soft underline underline-offset-2 hover:text-accent-red select-none">
+          <span className="group-open:hidden">展開全部 18 項</span>
+          <span className="hidden group-open:inline">收合</span>
+        </summary>
+        <table className="mt-2 w-full text-sm tabular-nums">
+          {ASSET_GROUPS.map((g) => (
+            <tbody key={g.title}>
+              <tr>
+                <th colSpan={3} className="pt-3 pb-1 text-left text-[11px] font-medium text-ink-soft">
+                  {g.title}
+                </th>
+              </tr>
+              {g.rows.map((r) => {
+                const v = totals[r.key];
+                return (
+                  <tr key={r.key} className="border-b border-rule/60">
+                    <td className={"py-1 pr-2 text-ink-soft " + (r.sub ? "pl-4 text-xs" : "")}>{r.label}</td>
+                    <td
+                      className={
+                        "py-1 px-2 text-right " + (r.key === "debts" && v > 0 ? "text-accent-red" : "")
+                      }
+                    >
+                      {v == null ? (
+                        <span className="text-xs text-ink-soft">未填</span>
+                      ) : r.count ? (
+                        `${v} 筆`
+                      ) : (
+                        fmtYuan(v)
+                      )}
+                    </td>
+                    <td className="py-1 pl-2 text-right text-[11px] w-10">
+                      {pages[r.key] != null && (
+                        <a
+                          href={`${pdf}#page=${pages[r.key]}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-ink-soft underline underline-offset-2 hover:text-accent-red"
+                        >
+                          p.{pages[r.key]}
+                        </a>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          ))}
+        </table>
+      </details>
+    </div>
   );
 }
