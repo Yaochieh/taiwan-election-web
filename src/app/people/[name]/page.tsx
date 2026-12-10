@@ -774,6 +774,54 @@ export default async function PersonPage({
         </section>
       )}
 
+      {/* ── 財產申報 ── */}
+      {(profile.asset_declarations?.length ?? 0) > 0 && (
+        <section className="mb-12">
+          <h2 className="font-serif text-2xl font-bold mb-1">財產申報</h2>
+          <p className="text-xs text-ink-soft mb-4 leading-relaxed">
+            參選時依法向中選會申報的財產，原件為掃描 PDF。本站只提供連結，不轉錄金額。
+            申報表的股票、債券依法填面額，不是市值。
+          </p>
+          <div className="border-t-2 border-ink">
+            {profile.asset_declarations!.map((ad) => (
+              <article key={ad.decl_id} className="py-3 border-b border-rule">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className="font-serif text-xl tabular-nums">{ad.date.slice(0, 4)}</span>
+                  <span className="font-medium">{ad.election_type}</span>
+                  <span className="text-xs text-ink-soft">{ad.district}</span>
+                  {ad.correction_no > 0 && (
+                    <span className="text-[10px] px-1.5 py-0.5 border border-rule text-ink-soft">
+                      第 {ad.correction_no} 次更正
+                    </span>
+                  )}
+                  <a
+                    href={ad.pdf_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="ml-auto text-sm underline underline-offset-2 hover:text-accent-red"
+                  >
+                    申報表 PDF →
+                  </a>
+                </div>
+                <p className="mt-1 text-[11px] text-ink-soft">
+                  中選會 {ad.announced_at} 公告 ·{" "}
+                  <a
+                    href={ad.source_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-2 hover:text-accent-red"
+                  >
+                    公告查詢頁
+                  </a>
+                  {ad.name_variant === 1 &&
+                    ` · 申報公告寫作「${ad.declared_name}」，與候選人名冊差一字`}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* ── 罷免紀錄 ── */}
       {(profile.recalls?.length ?? 0) > 0 && (
         <section className="mb-12">

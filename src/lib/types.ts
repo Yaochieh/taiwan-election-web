@@ -312,6 +312,23 @@ export interface PersonProfile {
   races: PersonRace[];
   party_history: PartyHistoryEntry[];
   recalls?: PersonRecall[];
+  asset_declarations?: PersonAssetDeclaration[];
+}
+
+// 候選人財產申報（中選會公告 PDF 連結）
+export interface PersonAssetDeclaration {
+  decl_id: number;
+  candidate_id: number;
+  election_name: string;
+  date: string;
+  declared_name: string;
+  election_type: string;
+  district: string;
+  correction_no: number;
+  name_variant: number;
+  pdf_url: string;
+  source_url: string;
+  announced_at: string;
 }
 
 // 跨屆政見對照

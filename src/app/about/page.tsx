@@ -114,6 +114,11 @@ export default function AboutPage() {
               note="2004 年起第 1–22 案與 2022 修憲複決，共 23 案，含各縣市結果"
             />
             <FeatureRow
+              stage="stable"
+              name="候選人財產申報"
+              note="2026 縣市長、議員候選人 1,574 位，個人頁附中選會公告 PDF 連結（不轉錄金額）"
+            />
+            <FeatureRow
               stage="preview"
               name="2026 九合一選舉"
               note="縣市長 81 人、議員 1,493 人、村里長 14,154 人的名冊、公報照片與開票結果。票數取自中選會計票網，尚未換成審定公告；9 里待抽籤、5 里待選委會公告"
