@@ -329,6 +329,8 @@ export interface PersonAssetDeclaration {
   pdf_url: string;
   source_url: string;
   announced_at: string;
+  totals?: Record<string, number> | null;
+  totals_pages?: Record<string, number> | null;
 }
 
 // 跨屆政見對照

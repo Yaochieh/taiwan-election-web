@@ -779,8 +779,9 @@ export default async function PersonPage({
         <section className="mb-12">
           <h2 className="font-serif text-2xl font-bold mb-1">財產申報</h2>
           <p className="text-xs text-ink-soft mb-4 leading-relaxed">
-            參選時依法向中選會申報的財產，原件為掃描 PDF。本站只提供連結，不轉錄金額。
-            申報表的股票、債券依法填面額，不是市值。
+            參選時依法向中選會申報的財產，原件為掃描 PDF。下表只轉錄申報表各節印好的合計，
+            是申報人與配偶、未成年子女合併的數字；股票、債券依法填面額，不是市值。
+            每個數字都對照過原件，點頁碼可開原件核對。
           </p>
           <div className="border-t-2 border-ink">
             {profile.asset_declarations!.map((ad) => (
@@ -803,6 +804,11 @@ export default async function PersonPage({
                     申報表 PDF →
                   </a>
                 </div>
+                {ad.totals ? (
+                  <AssetTotals totals={ad.totals} pages={ad.totals_pages ?? {}} pdf={ad.pdf_url} />
+                ) : (
+                  <p className="mt-1 text-xs text-ink-soft">金額整理中，請先看原件 PDF。</p>
+                )}
                 <p className="mt-1 text-[11px] text-ink-soft">
                   中選會 {ad.announced_at} 公告 ·{" "}
                   <a
@@ -1019,4 +1025,61 @@ export async function generateMetadata({
   const { name: encodedName } = await params;
   const name = decodeURIComponent(encodedName);
   return { title: `${name} · 正至` };
+}
+
+const ASSET_ROWS: { key: string; label: string; count?: boolean }[] = [
+  { key: "land_count", label: "土地", count: true },
+  { key: "building_count", label: "建物", count: true },
+  { key: "car_count", label: "汽車", count: true },
+  { key: "ship_count", label: "船舶", count: true },
+  { key: "aircraft_count", label: "航空器", count: true },
+  { key: "cash", label: "現金" },
+  { key: "deposits", label: "存款" },
+  { key: "stocks", label: "股票（面額）" },
+  { key: "bonds", label: "債券（面額）" },
+  { key: "funds", label: "基金受益憑證" },
+  { key: "other_securities", label: "其他有價證券" },
+  { key: "valuables", label: "珠寶、古董、字畫及其他具相當價值之財產" },
+  { key: "insurance_count", label: "保險", count: true },
+  { key: "virtual_assets", label: "虛擬資產" },
+  { key: "claims", label: "債權" },
+  { key: "business_investment", label: "事業投資" },
+  { key: "debts", label: "債務" },
+];
+
+function AssetTotals({
+  totals,
+  pages,
+  pdf,
+}: {
+  totals: Record<string, number>;
+  pages: Record<string, number>;
+  pdf: string;
+}) {
+  return (
+    <table className="mt-3 w-full text-sm tabular-nums">
+      <tbody>
+        {ASSET_ROWS.filter((r) => totals[r.key] != null).map((r) => (
+          <tr key={r.key} className="border-b border-rule/60">
+            <td className="py-1 pr-2 text-ink-soft">{r.label}</td>
+            <td className={"py-1 px-2 text-right " + (r.key === "debts" && totals[r.key] > 0 ? "text-accent-red" : "")}>
+              {r.count
+                ? `${totals[r.key]} 筆`
+                : `${Math.round(totals[r.key]).toLocaleString("zh-TW")} 元`}
+            </td>
+            <td className="py-1 pl-2 text-right text-[11px]">
+              <a
+                href={`${pdf}#page=${pages[r.key]}`}
+                target="_blank"
+                rel="noreferrer"
+                className="text-ink-soft underline underline-offset-2 hover:text-accent-red"
+              >
+                p.{pages[r.key]}
+              </a>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
 }
