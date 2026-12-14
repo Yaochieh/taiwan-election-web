@@ -1,3 +1,4 @@
+import { afterLocal2026Inauguration } from "@/lib/terms";
 import Link from "next/link";
 import { getMayoralHistory, getElections } from "@/lib/api";
 import {
@@ -154,7 +155,9 @@ export default async function MayorsPage() {
       {/* ── 最近一屆地圖 ── */}
       <section className="mb-16">
         <h2 className="font-serif text-2xl font-bold mb-3 flex items-baseline gap-3">
-          {latestYear} 年現任縣市長地圖
+          {latestYear === "2026" && !afterLocal2026Inauguration()
+            ? "2026 年當選縣市長地圖（12/25 就職）"
+            : `${latestYear} 年現任縣市長地圖`}
           <span className="text-sm font-normal text-ink-soft">
             {latestMap.size} 縣市
           </span>

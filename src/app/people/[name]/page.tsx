@@ -1,3 +1,4 @@
+import { termStatus } from "@/lib/terms";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -76,17 +77,12 @@ export default async function PersonPage({
   const accent = latestParty
     ? partyColor(latestParty.party, latestParty.color_hex)
     : "#1a1a1a";
-  const isCurrentlyElected = profile.races.some((r) => {
-    if (r.elected !== 1) return false;
-    const year = parseInt(r.election_date.slice(0, 4));
-    if (r.election_type === "presidential")
-      return year >= new Date().getFullYear() - 4;
-    if (r.election_type === "mayoral")
-      return year >= new Date().getFullYear() - 4;
-    if (r.election_type === "legislative")
-      return year >= new Date().getFullYear() - 4;
-    return false;
-  });
+  // 用法定就職日判斷，選後到就職前顯示「當選」而不是「現任」
+  const termStatuses = profile.races
+    .filter((r) => r.elected === 1)
+    .map((r) => termStatus(r.election_type, r.election_date));
+  const isCurrentlyElected = termStatuses.includes("current");
+  const isElect = !isCurrentlyElected && termStatuses.includes("elect");
 
   return (
     <div className="mx-auto max-w-4xl px-4 sm:px-6 py-12">
@@ -135,6 +131,14 @@ export default async function PersonPage({
                   style={{ backgroundColor: accent }}
                 >
                   ★ 現任
+                </span>
+              )}
+              {isElect && (
+                <span
+                  className="text-[10px] px-2 py-0.5 border font-bold tracking-wider"
+                  style={{ borderColor: accent, color: accent }}
+                >
+                  ★ 當選・待就職
                 </span>
               )}
             </div>

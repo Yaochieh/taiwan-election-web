@@ -1,3 +1,4 @@
+import { afterLocal2026Inauguration } from "@/lib/terms";
 import Link from "next/link";
 import { PersonLink } from "@/components/entity-links";
 import { partyColor } from "@/lib/format";
@@ -10,7 +11,24 @@ interface Featured {
   party: string;
 }
 
-const FEATURED: { group: string; items: Featured[] }[] = [
+const SIX_CITIES_2022: Featured[] = [
+  { name: "蔣萬安", role: "臺北市長", party: "中國國民黨" },
+  { name: "侯友宜", role: "新北市長", party: "中國國民黨" },
+  { name: "張善政", role: "桃園市長", party: "中國國民黨" },
+  { name: "盧秀燕", role: "臺中市長", party: "中國國民黨" },
+  { name: "黃偉哲", role: "臺南市長", party: "民主進步黨" },
+  { name: "陳其邁", role: "高雄市長", party: "民主進步黨" },
+];
+const SIX_CITIES_2026: Featured[] = [
+  { name: "蔣萬安", role: "臺北市長", party: "中國國民黨" },
+  { name: "李四川", role: "新北市長", party: "中國國民黨" },
+  { name: "張善政", role: "桃園市長", party: "中國國民黨" },
+  { name: "何欣純", role: "臺中市長", party: "民主進步黨" },
+  { name: "陳亭妃", role: "臺南市長", party: "民主進步黨" },
+  { name: "賴瑞隆", role: "高雄市長", party: "民主進步黨" },
+];
+
+const FEATURED_BASE: { group: string; items: Featured[] }[] = [
   {
     group: "現任政府首長",
     items: [
@@ -19,17 +37,6 @@ const FEATURED: { group: string; items: Featured[] }[] = [
       { name: "卓榮泰", role: "行政院長", party: "民主進步黨" },
       { name: "韓國瑜", role: "立法院長", party: "中國國民黨" },
       { name: "陳菊", role: "監察院長", party: "無黨籍" },
-    ],
-  },
-  {
-    group: "現任六都市長",
-    items: [
-      { name: "蔣萬安", role: "臺北市長", party: "中國國民黨" },
-      { name: "侯友宜", role: "新北市長", party: "中國國民黨" },
-      { name: "張善政", role: "桃園市長", party: "中國國民黨" },
-      { name: "盧秀燕", role: "臺中市長", party: "中國國民黨" },
-      { name: "黃偉哲", role: "臺南市長", party: "民主進步黨" },
-      { name: "陳其邁", role: "高雄市長", party: "民主進步黨" },
     ],
   },
   {
@@ -44,7 +51,17 @@ const FEATURED: { group: string; items: Featured[] }[] = [
   },
 ];
 
+// 頁面無資料 fetch，需明訂重算週期，就職日才會換屆
+export const revalidate = 3600;
+
 export default function PeopleSearchPage() {
+  const FEATURED = [
+    FEATURED_BASE[0],
+    afterLocal2026Inauguration()
+      ? { group: "現任六都市長", items: SIX_CITIES_2026 }
+      : { group: "現任六都市長（2026 當選人 12/25 就職）", items: SIX_CITIES_2022 },
+    ...FEATURED_BASE.slice(1),
+  ];
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 py-12">
       <header className="border-b border-rule pb-8 mb-10">

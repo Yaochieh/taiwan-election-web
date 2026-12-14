@@ -1,3 +1,4 @@
+import { afterLocal2026Inauguration } from "@/lib/terms";
 import Link from "next/link";
 import {
   getElections,
@@ -36,7 +37,8 @@ const INCUMBENTS = [
   { role: "行政院長", name: "卓榮泰", since: "2024-05-20" },
   { role: "立法院長", name: "韓國瑜", since: "2024-02-01" },
 ];
-const MAYORS = [
+// 六都市長：2026-12-25 就職日（臺北時間）自動換屆；頁面每小時重算，最晚 1 小時內切換
+const MAYORS_2022 = [
   { role: "臺北市", name: "蔣萬安", since: "2022-12-25" },
   { role: "新北市", name: "侯友宜", since: "2022-12-25" },
   { role: "桃園市", name: "張善政", since: "2022-12-25" },
@@ -44,6 +46,16 @@ const MAYORS = [
   { role: "臺南市", name: "黃偉哲", since: "2022-12-25" },
   { role: "高雄市", name: "陳其邁", since: "2022-12-25" },
 ];
+// 連任者 since 仍從第一任起算（在任天數連續）
+const MAYORS_2026 = [
+  { role: "臺北市", name: "蔣萬安", since: "2022-12-25" },
+  { role: "新北市", name: "李四川", since: "2026-12-25" },
+  { role: "桃園市", name: "張善政", since: "2022-12-25" },
+  { role: "臺中市", name: "何欣純", since: "2026-12-25" },
+  { role: "臺南市", name: "陳亭妃", since: "2026-12-25" },
+  { role: "高雄市", name: "賴瑞隆", since: "2026-12-25" },
+];
+const currentMayors = () => (afterLocal2026Inauguration() ? MAYORS_2026 : MAYORS_2022);
 
 function daysInOffice(since: string): number {
   const start = new Date(since + "T00:00:00");
@@ -81,6 +93,8 @@ async function fetchIncumbentStats(name: string) {
 }
 
 export default async function HomePage() {
+  const MAYORS = currentMayors();
+  const preInauguration = MAYORS === MAYORS_2022;
   const [withPlatforms, mayoralHistory, allElections, presidential, flagship, billHl, quantStats, ...incumbentStats] =
     await Promise.all([
       getElectionsWithPlatforms().catch(() => []),
@@ -367,6 +381,21 @@ export default async function HomePage() {
           <p className="text-[10px] tracking-[0.2em] uppercase text-ink-soft mb-3">
             六都市長
           </p>
+          {preInauguration && (
+            <p className="text-xs text-ink-soft mb-3">
+              2026 當選人 12/25 就職：
+              {MAYORS_2026.map((m, i) => (
+                <span key={m.name}>
+                  {i > 0 && "、"}
+                  {m.role}
+                  <Link href={`/people/${encodeURIComponent(m.name)}`} className="underline underline-offset-2 hover:text-accent-red">
+                    {m.name}
+                  </Link>
+                </span>
+              ))}
+              。就職當天首頁自動換屆。
+            </p>
+          )}
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {MAYORS.map((m) => (
               <IncumbentCard
