@@ -785,7 +785,7 @@ export default async function PersonPage({
           <p className="text-xs text-ink-soft mb-4 leading-relaxed">
             參選時依法向中選會申報的財產，原件為掃描 PDF。下表只轉錄申報表各節印好的合計，
             是申報人與配偶、未成年子女合併的數字；股票、債券依法填面額，不是市值。
-            每個數字都對照過原件，點頁碼可開原件核對。
+            縣市長逐欄以人工對照原件；議員以兩套文字辨識讀出相同數字才收錄，手寫或不清的欄位留空。點頁碼可開原件核對。
           </p>
           <div className="border-t-2 border-ink">
             {profile.asset_declarations!.map((ad) => (
