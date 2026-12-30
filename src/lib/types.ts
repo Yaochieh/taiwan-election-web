@@ -314,6 +314,22 @@ export interface PersonProfile {
   recalls?: PersonRecall[];
   asset_declarations?: PersonAssetDeclaration[];
   political_donations?: PersonPoliticalDonation[];
+  council_questions?: PersonCouncilQuestions[];
+}
+
+// 議會書面質詢（議會電子公報檢索系統）
+export interface PersonCouncilQuestions {
+  council: string;
+  term: number;
+  count: number;
+  first_on: string | null;
+  last_on: string | null;
+  median_all: number | null;
+  n_councillors: number;
+  rank: number;
+  by_dept: { dept: string; n: number }[];
+  recent: { asked_on: string; dept: string; title: string }[];
+  source_url: string;
 }
 
 // 競選政治獻金會計報告書（監察院政治獻金公開查閱平臺，收支結算表）

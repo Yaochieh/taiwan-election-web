@@ -1,6 +1,6 @@
 import { termStatus } from "@/lib/terms";
 import Link from "next/link";
-import type { PersonPoliticalDonation } from "@/lib/types";
+import type { PersonCouncilQuestions, PersonPoliticalDonation } from "@/lib/types";
 import { notFound } from "next/navigation";
 import {
   getPersonComparison,
@@ -838,6 +838,22 @@ export default async function PersonPage({
         </section>
       )}
 
+      {/* ── 議會書面質詢 ── */}
+      {(profile.council_questions?.length ?? 0) > 0 && (
+        <section className="mb-12">
+          <h2 className="font-serif text-2xl font-bold mb-1">議會書面質詢</h2>
+          <p className="text-xs text-ink-soft mb-4 leading-relaxed">
+            議員以書面向市府提出的質詢，依議會電子公報檢索系統逐筆計數（聯名提出的每位議員各算一件）。
+            只計書面質詢，不含大會口頭質詢與提案；件數多寡不等於問政品質，可點來源看題目內容。
+          </p>
+          <div className="border-t-2 border-ink">
+            {profile.council_questions!.map((q) => (
+              <CouncilQuestions key={`${q.council}-${q.term}`} q={q} />
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* ── 競選政治獻金 ── */}
       {(profile.political_donations?.length ?? 0) > 0 && (
         <section className="mb-12">
@@ -1276,6 +1292,68 @@ function DonationReport({ pd }: { pd: PersonPoliticalDonation }) {
       <p className="mt-2 text-[11px] text-ink-soft">
         申報日期 {pd.filed_on ? `民國 ${pd.filed_on.slice(0, -4)}/${pd.filed_on.slice(-4, -2)}/${pd.filed_on.slice(-2)}` : "—"} · 餘額 {fmtYuan(pd.balance ?? 0)}
       </p>
+    </article>
+  );
+}
+
+function CouncilQuestions({ q }: { q: PersonCouncilQuestions }) {
+  const max = q.by_dept[0]?.n ?? 0;
+  return (
+    <article className="py-4 border-b border-rule">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-3">
+        <span className="font-medium">
+          {q.council} 第 {q.term} 屆
+        </span>
+        <a
+          href={q.source_url}
+          target="_blank"
+          rel="noreferrer"
+          className="ml-auto text-sm underline underline-offset-2 hover:text-accent-red"
+        >
+          電子公報檢索 →
+        </a>
+      </div>
+      <p className="text-sm mb-3">
+        書面質詢 <strong className="tabular-nums text-lg">{q.count.toLocaleString("zh-TW")}</strong> 件
+        {q.count === 0 && (
+          <span className="text-ink-soft">
+            {" "}· 檢索系統查無此屆以本人名義提出的書面質詢（中途離職、未提出書面質詢，或系統未收錄都有可能）
+          </span>
+        )}
+        {q.count > 0 && (
+          <span className="text-ink-soft">
+            {" "}· 在 {q.n_councillors} 位有提出書面質詢的議員中排第 {q.rank}
+            {q.median_all != null && `（中位數 ${q.median_all} 件）`}
+          </span>
+        )}
+      </p>
+      {q.by_dept.length > 0 && (
+        <ul className="space-y-1 text-sm tabular-nums mb-3 max-w-md">
+          {q.by_dept.map((d) => (
+            <li key={d.dept} className="grid grid-cols-[5.5rem_1fr_3rem] gap-2 items-center">
+              <span className="text-ink-soft">{d.dept}</span>
+              <span className="bg-rule h-2">
+                <span className="block h-2 bg-ink" style={{ width: `${max ? (d.n / max) * 100 : 0}%` }} />
+              </span>
+              <span className="text-right">{d.n}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {q.recent.length > 0 && (
+        <details>
+          <summary className="text-sm cursor-pointer hover:text-accent-red">最近的質詢題目</summary>
+          <ul className="mt-2 text-sm divide-y divide-rule">
+            {q.recent.map((r, i) => (
+              <li key={i} className="py-1 flex gap-3">
+                <span className="text-xs text-ink-soft tabular-nums w-20 shrink-0">{r.asked_on}</span>
+                <span className="text-xs text-ink-soft w-16 shrink-0">{r.dept}</span>
+                <span>{r.title}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </article>
   );
 }
