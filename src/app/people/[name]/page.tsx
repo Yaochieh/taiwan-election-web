@@ -1,5 +1,6 @@
 import { termStatus } from "@/lib/terms";
 import Link from "next/link";
+import type { PersonPoliticalDonation } from "@/lib/types";
 import { notFound } from "next/navigation";
 import {
   getPersonComparison,
@@ -837,6 +838,23 @@ export default async function PersonPage({
         </section>
       )}
 
+      {/* ── 競選政治獻金 ── */}
+      {(profile.political_donations?.length ?? 0) > 0 && (
+        <section className="mb-12">
+          <h2 className="font-serif text-2xl font-bold mb-1">競選政治獻金</h2>
+          <p className="text-xs text-ink-soft mb-4 leading-relaxed">
+            參選人依政治獻金法向監察院申報的競選經費收支結算表，數字照申報原樣。
+            下方列出營利事業、人民團體與政黨的捐贈；個人捐贈者不列姓名。
+            2026 年選舉的報告書依法在投票日後三個月內申報，監察院公開後再補上。
+          </p>
+          <div className="border-t-2 border-ink">
+            {profile.political_donations!.map((pd) => (
+              <DonationReport key={pd.report_id} pd={pd} />
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* ── 罷免紀錄 ── */}
       {(profile.recalls?.length ?? 0) > 0 && (
         <section className="mb-12">
@@ -1162,5 +1180,102 @@ function AssetTotals({
         </table>
       </details>
     </div>
+  );
+}
+
+const KIND_LABEL: Record<string, string> = {
+  business: "營利事業",
+  civic_group: "人民團體",
+  party: "政黨",
+};
+
+function DonationBars({ items, sum }: { items: [string, number | null][]; sum: number }) {
+  return (
+    <ul className="space-y-1 text-sm tabular-nums">
+      {items
+        .filter(([, v]) => (v ?? 0) > 0)
+        .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
+        .map(([label, v]) => (
+          <li key={label} className="grid grid-cols-[5.5rem_1fr_6rem] gap-2 items-center">
+            <span className="text-ink-soft">{label}</span>
+            <span className="bg-rule h-2">
+              <span className="block h-2 bg-ink" style={{ width: `${sum ? ((v ?? 0) / sum) * 100 : 0}%` }} />
+            </span>
+            <span className="text-right">{fmtYuan(v ?? 0)}</span>
+          </li>
+        ))}
+    </ul>
+  );
+}
+
+function DonationReport({ pd }: { pd: PersonPoliticalDonation }) {
+  const income: [string, number | null][] = [
+    ["個人", pd.inc_individual],
+    ["營利事業", pd.inc_business],
+    ["政黨", pd.inc_party],
+    ["人民團體", pd.inc_civic_group],
+    ["匿名", pd.inc_anonymous],
+    ["其他", pd.inc_other],
+  ];
+  const expense: [string, number | null][] = [
+    ["宣傳", pd.exp_publicity],
+    ["人事", pd.exp_personnel],
+    ["雜支", pd.exp_misc],
+    ["集會", pd.exp_rally],
+    ["競選辦事處", pd.exp_office],
+    ["宣傳車", pd.exp_vehicle],
+    ["交通旅運", pd.exp_travel],
+    ["公共關係", pd.exp_pr],
+    ["返還捐贈", pd.exp_refund],
+    ["繳庫", pd.exp_treasury],
+  ];
+  const total = pd.income_total || 0;
+  return (
+    <article className="py-4 border-b border-rule">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-3">
+        <span className="font-medium">{pd.election_name}</span>
+        <a
+          href={pd.dataset_url}
+          target="_blank"
+          rel="noreferrer"
+          className="ml-auto text-sm underline underline-offset-2 hover:text-accent-red"
+        >
+          監察院開放資料 →
+        </a>
+      </div>
+      <div className="grid sm:grid-cols-2 gap-6">
+        <div>
+          <p className="text-sm mb-2">
+            收入 <strong className="tabular-nums">{fmtYuan(total)}</strong>
+          </p>
+          <DonationBars items={income} sum={total} />
+        </div>
+        <div>
+          <p className="text-sm mb-2">
+            支出 <strong className="tabular-nums">{fmtYuan(pd.expense_total ?? 0)}</strong>
+          </p>
+          <DonationBars items={expense} sum={pd.expense_total ?? 0} />
+        </div>
+      </div>
+      {pd.top_donors.length > 0 && (
+        <details className="mt-3">
+          <summary className="text-sm cursor-pointer hover:text-accent-red">
+            團體捐贈者（共 {pd.n_org_donors} 個，列出金額最高的 {pd.top_donors.length} 個）
+          </summary>
+          <ul className="mt-2 text-sm tabular-nums divide-y divide-rule">
+            {pd.top_donors.map((d) => (
+              <li key={`${d.kind}-${d.donor_name}`} className="py-1 flex gap-3">
+                <span className="text-xs text-ink-soft w-16 shrink-0">{KIND_LABEL[d.kind] ?? d.kind}</span>
+                <span className="flex-1">{d.donor_name}</span>
+                <span>{fmtYuan(d.amount)}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <p className="mt-2 text-[11px] text-ink-soft">
+        申報日期 {pd.filed_on ? `民國 ${pd.filed_on.slice(0, -4)}/${pd.filed_on.slice(-4, -2)}/${pd.filed_on.slice(-2)}` : "—"} · 餘額 {fmtYuan(pd.balance ?? 0)}
+      </p>
+    </article>
   );
 }

@@ -313,6 +313,39 @@ export interface PersonProfile {
   party_history: PartyHistoryEntry[];
   recalls?: PersonRecall[];
   asset_declarations?: PersonAssetDeclaration[];
+  political_donations?: PersonPoliticalDonation[];
+}
+
+// 競選政治獻金會計報告書（監察院政治獻金公開查閱平臺，收支結算表）
+export interface PersonPoliticalDonation {
+  report_id: number;
+  name: string;
+  office: string;
+  election_name: string;
+  county: string;
+  inc_individual: number | null;
+  inc_business: number | null;
+  inc_party: number | null;
+  inc_civic_group: number | null;
+  inc_anonymous: number | null;
+  inc_other: number | null;
+  income_total: number | null;
+  exp_personnel: number | null;
+  exp_publicity: number | null;
+  exp_vehicle: number | null;
+  exp_office: number | null;
+  exp_rally: number | null;
+  exp_travel: number | null;
+  exp_misc: number | null;
+  exp_refund: number | null;
+  exp_treasury: number | null;
+  exp_pr: number | null;
+  expense_total: number | null;
+  balance: number | null;
+  filed_on: string | null;
+  dataset_url: string;
+  top_donors: { kind: string; donor_name: string; amount: number; n_tx: number }[];
+  n_org_donors: number;
 }
 
 // 候選人財產申報（中選會公告 PDF 連結）
@@ -549,4 +582,17 @@ export interface PlatformTarget {
     | null;
   verification_source?: string | null;
   verification_note?: string | null;
+}
+
+// 2026 候選人財產申報合計總覽（/people/assets/overview）
+export interface AssetOverviewRow {
+  decl_id: number;
+  name: string;
+  election_type: string;
+  district: string;
+  party: string | null;
+  party_color: string | null;
+  elected: boolean;
+  has_note: boolean;
+  totals: Record<string, number>;
 }

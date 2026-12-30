@@ -16,6 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/changelog",
     "/data",
     "/data/turnout",
+    "/data/assets",
     "/data/downloads",
     "/elections",
     "/referendums",

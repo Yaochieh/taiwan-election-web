@@ -16,6 +16,12 @@ const SECTIONS = [
     status: "✓",
   },
   {
+    href: "/data/assets",
+    title: "候選人財產申報",
+    desc: "2026 縣市長與議員候選人存款、股票、債務、土地筆數排行與比較。",
+    status: "✓",
+  },
+  {
     href: "/data/downloads",
     title: "資料來源與方法",
     desc: "資料從哪裡來、怎麼處理、哪些地方需要保留懷疑。",
@@ -38,7 +44,7 @@ export default function DataLanding() {
         </p>
       </header>
 
-      <div className="grid sm:grid-cols-3 gap-10">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-10">
         {SECTIONS.map((s) => (
           <Link
             key={s.href}
